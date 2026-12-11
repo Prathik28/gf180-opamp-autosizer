@@ -85,6 +85,27 @@ Input offset sigma of the final design: 6.3 mV.
 - Hand estimate GBW = gm1 / (2 pi Cc) = 32.7 MHz; simulation gives 31.8 MHz.
 - Cc and Rz each moved by +/-20 % (9 combinations): every spec still passes.
 
+## Noise, CMRR, PSRR and output swing
+
+Measured on the final design (`extras.py`, `results/extras.json`). These were not optimisation targets.
+
+| Quantity | Typical | Worst of 45 PVT points | With mismatch, 200 runs (median / worst) |
+|---|---|---|---|
+| CMRR at DC | 93.4 dB | 87.4 dB | 93.0 / 80.5 dB |
+| PSRR from VDD, DC | 80.3 dB | 78.5 dB | 80.2 / 77.2 dB |
+| PSRR from VDD, 1 MHz | 30.0 dB | 28.1 dB | 30.0 / 29.2 dB |
+| PSRR from ground, DC | 104.2 dB | 91.6 dB | 96.8 / 82.2 dB |
+| Input noise at 1 kHz (nV/rtHz) | 462 | 506 | |
+| Input noise at 1 MHz (nV/rtHz) | 24.8 | 29.7 | |
+| Input noise, 1 Hz to 10 MHz (uV rms) | 90 | 107 | |
+| Output swing (VDD 3.3 V) | 0.15 to 3.15 V (3.0 Vpp) | 2.6 Vpp at 2.97 V supply | |
+
+Output swing is the range over which a gain-of-10 amplifier keeps its slope within 5 %.
+
+- Weakest point: supply rejection falls to 30 dB at 1 MHz.
+- Noise at low frequency is flicker noise from small devices; a larger input pair would lower it.
+- The bias current source is ideal, so the PSRR figures are optimistic.
+
 ## Run it
 
 ```
@@ -94,6 +115,7 @@ About 12 minutes on an 8-core laptop. `make verify` only re-checks the finished 
 
 `sizer/amp.py` netlist and measurements, `sizer/optimize.py` optimiser and PVT, `run.py` sizing,
 `analyze.py` Monte Carlo and sweeps, `yield_opt.py` yield-aware re-size, `check.py` independent checks,
+`extras.py` noise, CMRR, PSRR and swing,
 `final_opamp.sp` the finished design.
 
 ## Limits
@@ -101,4 +123,4 @@ About 12 minutes on an 8-core laptop. `make verify` only re-checks the finished 
 - Bias current source, Cc and Rz are ideal elements; their process spread is not in the Monte Carlo
   (only the +/-20 % check above).
 - Monte Carlo was run at 27 C and 3.3 V; 500 of 500 passing does not mean zero failures in production.
-- Not measured: noise, CMRR, PSRR, output swing.
+- Noise, CMRR, PSRR and swing are measured but were not part of the optimisation.

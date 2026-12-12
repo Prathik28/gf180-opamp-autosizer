@@ -25,6 +25,43 @@ GF180MCU 3.3 V devices, VDD 3.3 V, 5 pF load.
 The badges above are GitHub Actions runs that re-simulate this design on every push (`tests/verify.py`;
 the Monte Carlo job uses 200 of the 500 seeds).
 
+## Figures
+
+![PVT map](figures/pvt.svg)
+
+![yield histogram](figures/yield.svg)
+
+![Bode plot](figures/bode.svg)
+
+![trade-offs](figures/tradeoff.svg)
+
+## Stress test: temperature and supply extremes, and component spread
+
+`mc_stress.py`, `results/mc_stress.json`. 300 Monte Carlo runs per row with the PDK statistical models (global
+process variation and per-device mismatch). Cc, Rz and the bias current are ideal elements in the netlist, so in
+the last column each gets an extra random error with a **5 % one-sigma that I assumed**; it is not PDK data.
+
+| Temperature, supply | PDK variation only | plus 5 % spread on Cc, Rz, Ib |
+|---|---|---|
+| 27 C, 3.3 V | 100.0 % | 100.0 % |
+| 125 C, 2.97 V | 100.0 % | 98.7 % |
+| 125 C, 3.63 V | 100.0 % | 98.7 % |
+| -40 C, 2.97 V | 100.0 % | 100.0 % |
+| -40 C, 3.63 V | 100.0 % | 100.0 % |
+
+**Finding.** With the assumed spread, about 1 to 2 % of hot runs fail, and only on slew rate (it scales with
+bias current / Cc). `robust_fix.py` scales the bias current up and checks again on fresh seeds (125 C, spread on):
+
+| Bias current | Power (mW) | Slew rate, typical (V/us) | Yield at 2.97 V / 3.63 V |
+|---|---|---|---|
+| 1.00x | 0.422 | 18.0 | 97.7 % / 97.7 % |
+| 1.04x | 0.439 | 18.7 | 99.3 % / 99.3 % |
+| 1.08x | 0.456 | 19.4 | 99.7 % / 99.7 % |
+| 1.12x | 0.473 | 20.1 | 100.0 % / 100.0 % |
+
+So 12 % more bias current (about 12 % more power) removes the failures in 300 runs. The published design
+keeps the smaller bias; this is what I would change if the capacitor and bias tolerance really were 5 %.
+
 ## Circuit and search space
 
 NMOS input pair (M1, M2), PMOS mirror load (M3, M4), NMOS tail (M5), PMOS second stage (M6),
@@ -115,12 +152,12 @@ About 12 minutes on an 8-core laptop. `make verify` only re-checks the finished 
 
 `sizer/amp.py` netlist and measurements, `sizer/optimize.py` optimiser and PVT, `run.py` sizing,
 `analyze.py` Monte Carlo and sweeps, `yield_opt.py` yield-aware re-size, `check.py` independent checks,
-`extras.py` noise, CMRR, PSRR and swing,
+`extras.py` noise, CMRR, PSRR and swing, `mc_stress.py` and `robust_fix.py` the stress test, `plots.py` the figures,
 `final_opamp.sp` the finished design.
 
 ## Limits
 - Schematic-level simulation only: no layout, no parasitic extraction.
-- Bias current source, Cc and Rz are ideal elements; their process spread is not in the Monte Carlo
-  (only the +/-20 % check above).
-- Monte Carlo was run at 27 C and 3.3 V; 500 of 500 passing does not mean zero failures in production.
+- Bias current source, Cc and Rz are ideal elements. Their spread is only covered by the +/-20 % check and by the
+  assumed 5 % in the stress test, which found slew-rate failures at 125 C (see above).
+- The main Monte Carlo (500 runs) is at 27 C and 3.3 V; 500 of 500 passing does not mean zero failures in production.
 - Noise, CMRR, PSRR and swing are measured but were not part of the optimisation.

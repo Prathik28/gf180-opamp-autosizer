@@ -1,0 +1,42 @@
+{
+ "sigma": 0.05,
+ "runs": 300,
+ "rows": [
+  {
+   "ib_scale": 1.0,
+   "power_mw": 0.422,
+   "sr_vus": 17.96,
+   "pm_deg": 78.6,
+   "pvt_pass": 45,
+   "yield_125C_2v97_pct": 97.66666666666667,
+   "yield_125C_3v63_pct": 97.66666666666667
+  },
+  {
+   "ib_scale": 1.04,
+   "power_mw": 0.439,
+   "sr_vus": 18.68,
+   "pm_deg": 78.8,
+   "pvt_pass": 45,
+   "yield_125C_2v97_pct": 99.33333333333333,
+   "yield_125C_3v63_pct": 99.33333333333333
+  },
+  {
+   "ib_scale": 1.08,
+   "power_mw": 0.456,
+   "sr_vus": 19.41,
+   "pm_deg": 79.0,
+   "pvt_pass": 45,
+   "yield_125C_2v97_pct": 99.66666666666667,
+   "yield_125C_3v63_pct": 99.66666666666667
+  },
+  {
+   "ib_scale": 1.12,
+   "power_mw": 0.473,
+   "sr_vus": 20.13,
+   "pm_deg": 79.1,
+   "pvt_pass": 45,
+   "yield_125C_2v97_pct": 100.0,
+   "yield_125C_3v63_pct": 100.0
+  }
+ ]
+}

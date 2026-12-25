@@ -161,3 +161,7 @@ About 12 minutes on an 8-core laptop. `make verify` only re-checks the finished 
   assumed 5 % in the stress test, which found slew-rate failures at 125 C (see above).
 - The main Monte Carlo (500 runs) is at 27 C and 3.3 V; 500 of 500 passing does not mean zero failures in production.
 - Noise, CMRR, PSRR and swing are measured but were not part of the optimisation.
+
+## License
+
+Apache-2.0, see [LICENSE](LICENSE). Copyright 2026 Prathik Amte.
